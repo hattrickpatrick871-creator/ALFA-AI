@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALFA AI - Assistant Luca For All</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #100d24;
+  color: white;
+  min-height: 100vh;
+}
+header {
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #1b1535;
+  border-bottom: 1px solid #38295c;
+}
+.logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#bd8cff,#6843e8);
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+}
+header h1 { margin: 0; font-size: 23px; }
+header p { margin: 5px 0 0; color: #c5b8e9; font-size: 12px; }
+.status { margin-left: auto; color: #8cf5b5; font-size: 12px; }
+main {
+  max-width: 720px;
+  margin: auto;
+  padding: 18px;
+}
+.hero {
+  text-align: center;
+  padding: 20px 10px;
+}
+.rabbit {
+  font-size: 80px;
+  filter: drop-shadow(0 0 18px #9d65ff);
+}
+.hero h2 { margin: 8px 0; font-size: 27px; }
+.hero p { color: #bfb5dd; line-height: 1.5; }
+#chat {
+  height: 42vh;
+  min-height: 240px;
+  overflow-y: auto;
+  padding: 14px;
+  background: #19142e;
+  border: 1px solid #392b59;
+  border-radius: 18px;
+}
+.msg {
+  max-width: 88%;
+  width: fit-content;
+  padding: 12px 15px;
+  margin: 10px 0;
+  border-radius: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.bot { background: #30234d; border-bottom-left-radius: 4px; }
+.user {
+  background: #7448db;
+  margin-left: auto;
+  border-bottom-right-radius: 4px;
+}
+.label { font-size: 11px; color: #cbb7ff; margin-bottom: 4px; }
+.composer {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+input {
+  min-width: 0;
+  flex: 1;
+  background: #201a39;
+  color: white;
+  border: 1px solid #49386b;
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 16px;
+  outline: none;
+}
+button {
+  border: 0;
+  border-radius: 13px;
+  padding: 12px 15px;
+  background: #8054ed;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:active { transform: scale(.97); }
+.secondary { background: #30264a; }
+.tools { display: flex; gap: 8px; margin-top: 10px; }
+.tools button { flex: 1; }
+.small {
+  text-align: center;
+  color: #9387b2;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 18px 0;
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🐰</div>
+  <div>
+    <h1>ALFA AI</h1>
+    <p>Assistant Luca For All</p>
+  </div>
+  <div class="status">● Ready</div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="rabbit">🐰</div>
+    <h2>Hello, I'm ALFA!</h2>
+    <p>Your friendly assistant. Ask me something<br>or tap the microphone to speak.</p>
+  </section>
+
+  <section id="chat" aria-live="polite">
+    <div class="msg bot">
+      <div class="label">ALFA ✨</div>
+      Hi! Welcome to ALFA. 😊
+      I'm your friendly assistant. What shall we learn today?
+    </div>
+  </section>
+
+  <form id="form" class="composer">
+    <input id="message" placeholder="Message ALFA..." autocomplete="off"
+      aria-label="Message ALFA">
+    <button type="submit">Send</button>
+  </form>
+
+  <div class="tools">
+    <button class="secondary" id="mic">🎤 Speak</button>
+    <button class="secondary" id="voice">🔊 Voice: On</button>
+    <button class="secondary" id="clear">🗑 Clear</button>
+  </div>
+
+  <p class="small">
+    ALFA Starter Prototype • Made with 💜<br>
+    This version uses basic built-in replies, not a live AI model.
+    Avoid entering passwords or private information.
+  </p>
+</main>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const form = document.getElementById("form");
+const mic = document.getElementById("mic");
+const voiceButton = document.getElementById("voice");
+
+let voiceOn = true;
+
+function addMessage(text, who) {
+  const bubble = document.createElement("div");
+  bubble.className = "msg " + who;
+
+  if (who === "bot") {
+    const label = document.createElement("div");
+    label.className = "label";
+    label.textContent = "ALFA ✨";
+    bubble.appendChild(label);
+  }
+
+  bubble.appendChild(document.createTextNode(text));
+  chat.appendChild(bubble);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function speak(text) {
+  if (!voiceOn || !("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-IN";
+  utterance.rate = 0.95;
+  utterance.pitch = 1.15;
+  speechSynthesis.speak(utterance);
+}
+
+function getReply(message) {
+  const q = message.toLowerCase().trim();
+
+  if (/\b(hi|hello|hey)\b/.test(q))
+    return "Hello! 😊 I'm ALFA. What would you like to explore today?";
+
+  if (q.includes("your name") || q.includes("who are you"))
+    return "I'm ALFA, Assistant Luca For All, your friendly digital assistant!";
+
+  if (q.includes("gravity"))
+    return "Gravity is the force that attracts objects toward each other. Earth's gravity keeps us on the ground and makes things fall downward.";
+
+  if (q.includes("python"))
+    return "Python is a programming language used to build websites, games, tools and AI projects. You can start by learning print(), variables and simple conditions.";
+
+  if (q.includes("what is ai") || q.includes("artificial intelligence"))
+    return "Artificial intelligence, or AI, is technology that can perform tasks such as understanding language, recognizing patterns and helping answer questions.";
+
+  if (q.includes("story"))
+    return "Once upon a time, a little rabbit named Alfa discovered a glowing star. She used its light to help lost forest animals find their way home. ✨";
+
+  if (q.includes("joke"))
+    return "Why did the computer go to the doctor? Because it had a virus! 😄";
+
+  if (q.includes("thank"))
+    return "You're welcome! 💜 I'm happy to help.";
+
+  if (q.includes("time"))
+    return "You can check the current time on your phone's status bar or clock app.";
+
+  if (q.includes("bye") || q.includes("goodbye"))
+    return "Goodbye! Have a wonderful day. Come back whenever you want to explore more! 🐰";
+
+  if (q.includes("help"))
+    return "You can ask me about gravity, Python, AI, request a little story or ask for a joke. I'm still a basic prototype, so I don't know everything yet.";
+
+  return "That's an interesting question! 💜 I'm currently a starter version with a few built-in answers. To answer a wider range of questions, my creator needs to connect me to a real AI model.";
+}
+
+function sendMessage(text) {
+  text = text.trim();
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+
+  const reply = getReply(text);
+  addMessage(reply, "bot");
+  speak(reply);
+}
+
+form.addEventListener("submit", function(event) {
+  event.preventDefault();
+  sendMessage(input.value);
+});
+
+voiceButton.addEventListener("click", function() {
+  voiceOn = !voiceOn;
+  voiceButton.textContent = voiceOn ? "🔊 Voice: On" : "🔇 Voice: Off";
+  if (!voiceOn && "speechSynthesis" in window) speechSynthesis.cancel();
+});
+
+document.getElementById("clear").addEventListener("click", function() {
+  chat.replaceChildren();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  addMessage("Chat cleared! Hi again. What would you like to ask?", "bot");
+});
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+mic.addEventListener("click", function() {
+  if (!SpeechRecognition) {
+    addMessage(
+      "Voice input isn't supported in this browser. Try opening ALFA in an updated Chrome browser, or type your message instead.",
+      "bot"
+    );
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  mic.textContent = "🎤 Listening...";
+  recognition.onresult = function(event) {
+    const transcript = event.results[0][0].transcript;
+    input.value = transcript;
+    sendMessage(transcript);
+  };
+
+  recognition.onerror = function() {
+    addMessage("I couldn't hear you. Check microphone permission or type your message instead.", "bot");
+  };
+
+  recognition.onend = function() {
+    mic.textContent = "🎤 Speak";
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    mic.textContent = "🎤 Speak";
+    addMessage("Please try tapping the microphone again.", "bot");
+  }
+});
+</script>
+</body>
+</html>
